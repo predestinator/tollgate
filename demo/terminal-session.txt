@@ -1,0 +1,94 @@
+cd /workspace/ships/stellar-full-orbit/tollgate && export AGENT_SECRET=$(stellar keys secret tg-agent) && clear
+
+box@grok-bot-vm-406540855:/workspace/ships/stellar-full-orbit/tollgate$ curl -s -i -X POST localhost:8402/v1/check -H 'content-type: application/json' -d '{"from":"SOL","to":"USDC","amount":"5"}' | grep -E '^HTTP|^payment-required' | cut -c1-110
+
+HTTP/1.1 402 Payment Required
+
+payment-required: eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJwYXltZW50IHJlcXVpcmVkIiwicmVzb3VyY2UiOnsidXJsIjoiL3YxL2No
+box@grok-bot-vm-406540855:/workspace/ships/stellar-full-orbit/tollgate$ clear; echo "$ curl -s ... | base64 -d   # decode the 402 terms"
+
+$ curl -s ... | base64 -d   # decode the 402 terms
+box@grok-bot-vm-406540855:/workspace/ships/stellar-full-orbit/tollgate$ curl -s -D - -o /dev/null -X POST localhost:8402/v1/check -H 'content-type: application/json' -d '{"from":"SOL","to":"USDC","amount":"5"}' | grep -i '^payment-required:' | cut -d' ' -f2 | tr -d '\r' | base64 -d | python3 -m json.tool
+
+{
+    "x402Version": 2,
+    "error": "payment required",
+    "resource": {
+        "url": "/v1/check",
+        "description": "Rukja pre-swap risk check",
+        "mimeType": "application/json"
+    },
+    "accepts": [
+        {
+            "scheme": "exact",
+            "network": "stellar:testnet",
+            "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+            "amount": "10000",
+            "payTo": "GCL4K6N4SWG34LI47FEL7L3KQWRJWEHRURKNRBUNLUJV2WB5EYYEYVYC",
+            "maxTimeoutSeconds": 60,
+            "extra": {
+                "areFeesSponsored": true
+            }
+        }
+    ],
+    "extensions": {
+        "tollgate": {
+            "nonce": "30ae3bd134579309a26b92ca7720a1b0e750d20832a68d8d34fdb1bfa7a3731e",
+            "receiptContract": "CA2ST64BG7BWG7DD2YGEH3V4RZIQWW347XMKEKXUCOJSJ6T75VQNECW6",
+            "provider": "GCL4K6N4SWG34LI47FEL7L3KQWRJWEHRURKNRBUNLUJV2WB5EYYEYVYC"
+        }
+    }
+}
+box@grok-bot-vm-406540855:/workspace/ships/stellar-full-orbit/tollgate$ clear; node bin/client.js check SOL USDC 5 --out demo/receipts
+
+HTTP 200 in 14.8s
+payment  5fa68e93fdb72624e0974b1e80c73b4481cdb0dbbf442e435b5ec4df0d22258d payer=GAV6QO2SZWPMJ5MCRNKOVX3YQZHJTM4VPQGCG5QGEMFXNOCBHB5MCMXV
+verdict  WARN
+receipt  #7 106dd4f153ea59742e418a92d1f47e1577d6260593308fdaa71cfd341740c7e9
+record   6f5c783cd9c80d810fa6e166ca299db942ee07b8aa7ded28068c6174adb95aac
+saved    demo/receipts/106dd4f153ea.json
+payer    GAV6QO2SZWPMJ5MCRNKOVX3YQZHJTM4VPQGCG5QGEMFXNOCBHB5MCMXV
+box@grok-bot-vm-406540855:/workspace/ships/stellar-full-orbit/tollgate$ node bin/client.js check SOL BONK 2000 --out demo/receipts
+
+HTTP 200 in 13.1s
+payment  3e1631a152fd6dfe7af5ff4aca15d7121c6d3843622b910e729604ccda362164 payer=GAV6QO2SZWPMJ5MCRNKOVX3YQZHJTM4VPQGCG5QGEMFXNOCBHB5MCMXV
+verdict  BLOCK
+receipt  #8 a9b86e1bae1eef134a349c2a2c2c1a3883074239ee260377c2cef2888036b318
+record   6e6bc6dfcfa62fc380cbe61c38eb9396863e76b1a90125838df26a6d694e28b7
+saved    demo/receipts/a9b86e1bae1e.json
+payer    GAV6QO2SZWPMJ5MCRNKOVX3YQZHJTM4VPQGCG5QGEMFXNOCBHB5MCMXV
+box@grok-bot-vm-406540855:/workspace/ships/stellar-full-orbit/tollgate$ clear; node bin/verify.js demo/receipts/a9b86e1bae1e.json
+
+ok    receipt is stored in the contract  CA2ST64BG7BWG7DD2YGEH3V4RZIQWW347XMKEKXUCOJSJ6T75VQNECW6
+ok    request hash matches the saved request
+ok    response hash matches the saved response  BLOCK
+ok    receipt id is sha256(tollgate/v1, payment tx, request, response, nonce)  a9b86e1bae1eef134a349c2a2c2c1a3883074239ee260377c2cef2888036b318
+ok    amount is at least the provider price  10000 >= 10000
+ok    payment tx paid the provider  GAV6QO.. -> GCL4K6.. 10000 (ledger 6253391)
+ok    receipt links to the one before it  seq 8
+      provider head: seq 8 cefc979a9189be1a21f1c664d87b6ca63b231956fc1b5af2c0dc7f81e361588b
+PAID: this response was paid for
+box@grok-bot-vm-406540855:/workspace/ships/stellar-full-orbit/tollgate$ python3 -c "import json,base64; r=json.load(open('demo/receipts/a9b86e1bae1e.json')); b=json.loads(base64.b64decode(r['responseBody'])); b['verdict']='PASS'; r['responseBody']=base64.b64encode(json.dumps(b).encode()).decode(); json.dump(r, open('/tmp/edited.json','w'))"; echo '# same receipt, but the saved response now says PASS'; node bin/verify.js /tmp/edited.json
+
+# same receipt, but the saved response now says PASS
+ok    receipt is stored in the contract  CA2ST64BG7BWG7DD2YGEH3V4RZIQWW347XMKEKXUCOJSJ6T75VQNECW6
+ok    request hash matches the saved request
+FAIL  response hash matches the saved response  PASS
+ok    receipt id is sha256(tollgate/v1, payment tx, request, response, nonce)  a9b86e1bae1eef134a349c2a2c2c1a3883074239ee260377c2cef2888036b318
+ok    amount is at least the provider price  10000 >= 10000
+ok    payment tx paid the provider  GAV6QO.. -> GCL4K6.. 10000 (ledger 6253391)
+ok    receipt links to the one before it  seq 8
+      provider head: seq 8 cefc979a9189be1a21f1c664d87b6ca63b231956fc1b5af2c0dc7f81e361588b
+NOT PROVEN (1 failed)
+box@grok-bot-vm-406540855:/workspace/ships/stellar-full-orbit/tollgate$ clear; curl -s localhost:8402/v1/providers/GCL4K6N4SWG34LI47FEL7L3KQWRJWEHRURKNRBUNLUJV2WB5EYYEYVYC/receipts | python3 -c "import json,sys; d=json.load(sys.stdin); print(\"head seq\", d[\"head\"][\"seq\"], \"chain intact:\", d[\"chainIntact\"]); [print(r[\"seq\"], r[\"payment_tx\"][:12], r[\"chain_hash\"][:16]) for r in d[\"receipts\"]]"
+
+head seq 8 chain intact: True
+1 54644c73db33 06097a222a610073
+2 2c90c230899b f4b5884a92770b70
+3 cdad49de2e4f 591f5a4b5f9d3231
+4 62eea6194469 6a974dd5c8276e4d
+5 a971db351ba7 9ff2b780b35c88e7
+6 421b9bd14aa7 7c82e1e42c6d414a
+7 5fa68e93fdb7 b5a7bd5cfd5de8c4
+8 3e1631a152fd cefc979a9189be1a
+box@grok-bot-vm-406540855:/workspace/ships/stellar-full-orbit/tollgate$ 

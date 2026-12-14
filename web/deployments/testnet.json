@@ -1,0 +1,192 @@
+{
+  "network": "testnet",
+  "receiptContract": "CA2ST64BG7BWG7DD2YGEH3V4RZIQWW347XMKEKXUCOJSJ6T75VQNECW6",
+  "wasmSha256": "c16967318049e14a2a5d45718643b24e64d4fb4f72a15566e55fe49e2eb82645",
+  "accounts": {
+    "provider (payTo)": "GCL4K6N4SWG34LI47FEL7L3KQWRJWEHRURKNRBUNLUJV2WB5EYYEYVYC",
+    "recorder (gateway, pays fees and signs record)": "GBWOTGCBEZOP5E3FI5OPMHIBNK344HJFUKLTTDPYL2TPGUG527H3QOYJ",
+    "agent (client, pays)": "GAV6QO2SZWPMJ5MCRNKOVX3YQZHJTM4VPQGCG5QGEMFXNOCBHB5MCMXV"
+  },
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "pricePerCall": "10000 (0.001 USDC)"
+  },
+  "setup": [
+    {
+      "step": "upload wasm",
+      "tx": "c550cd21288df66177fef1d5ea6d6819e13d64d4687d99ccd0c54b8331a1f0f8",
+      "utc": "2026-12-14T23:08:18Z",
+      "ledger": 6253209
+    },
+    {
+      "step": "deploy contract",
+      "tx": "e00277217a9b78342db9c6e16c2e45d15214dcced7aae2042c5f13d16a5b0e3e",
+      "utc": "2026-12-14T23:08:23Z",
+      "ledger": 6253210
+    },
+    {
+      "step": "register provider",
+      "tx": "d9aef692ad56885771bb7cdc64dca51044c3c5a0107786cf8a357fa81123bc02",
+      "utc": "2026-12-14T23:08:28Z",
+      "ledger": 6253211
+    },
+    {
+      "step": "provider USDC trustline",
+      "tx": "041a8ca060681e6f77705ed12daed60771182722992a373cf3bff25463e74bc1",
+      "utc": "2026-12-14T23:08:48Z",
+      "ledger": 6253215
+    },
+    {
+      "step": "agent USDC trustline",
+      "tx": "332561e672fef029e57ffb9f2cfc235f63c32432a63ebedf15493d8ba9560346",
+      "utc": "2026-12-14T23:08:53Z",
+      "ledger": 6253216
+    },
+    {
+      "step": "agent buys 5 testnet USDC",
+      "tx": "406bc0d88bb458df918fb4e60ea43370da5b81d2024bd735a6d8cfd09a6d384b",
+      "utc": "2026-12-14T23:09:03Z",
+      "ledger": 6253218
+    }
+  ],
+  "calls": [
+    {
+      "seq": 1,
+      "request": {
+        "from": "SOL",
+        "to": "BONK",
+        "amount": "2"
+      },
+      "result": "WARN",
+      "receiptId": "db4b4a5b53efb4f8022b3414bf16cdb9d6e5b9736693010f42457964fa494c43",
+      "paymentTx": "54644c73db33d71dbc07617dc5a3a3ee4ab80adf57bd7c06a2c494ccda4f9865",
+      "paymentUtc": "2026-12-14T23:11:03Z",
+      "recordTx": "b3bcdbd32aa079b732146535e40c93808d17022f488958435df91751586e0129",
+      "recordUtc": "2026-12-14T23:11:08Z",
+      "receiptFile": "receipts/db4b4a5b53ef.json"
+    },
+    {
+      "seq": 2,
+      "request": {
+        "from": "SOL",
+        "to": "USDC",
+        "amount": "5"
+      },
+      "result": "WARN",
+      "receiptId": "5d72e42fdbea6039030509838bd0b7ad29638fd56bea927b93dbf48d1635757a",
+      "paymentTx": "2c90c230899b252fef77593e9aea64f46a45f0f5140179bfb962bbbe50bade6d",
+      "paymentUtc": "2026-12-14T23:12:13Z",
+      "recordTx": "0bcab430f09b890d5c393666342dcbd8903b083b217549d7197545a0c0827c11",
+      "recordUtc": "2026-12-14T23:12:18Z",
+      "receiptFile": "receipts/5d72e42fdbea.json"
+    },
+    {
+      "seq": 3,
+      "request": {
+        "from": "5",
+        "to": "BONK",
+        "amount": "200000000"
+      },
+      "result": "upstream",
+      "receiptId": "0699d9d6466772936b345905e1f72090eabb7c4109773a37caaae6518b70d86c",
+      "paymentTx": "cdad49de2e4f69fdb0afb74a72ab8ad6b048373993051f5a44c4bae79ab08520",
+      "paymentUtc": "2026-12-14T23:12:28Z",
+      "recordTx": "5e1806a0b22a89685e6eed09c62ed3695f352b8a8858cd1e771217aa40b474c0",
+      "recordUtc": "2026-12-14T23:12:33Z",
+      "receiptFile": "receipts/0699d9d64667.json"
+    },
+    {
+      "seq": 4,
+      "request": {
+        "from": "SOL",
+        "to": "BONK",
+        "amount": "2"
+      },
+      "result": "WARN",
+      "receiptId": "e111f09749fb9be341fd484dcfaf57349a25b1ccca8f44afab9c7c130fdfdfd1",
+      "paymentTx": "62eea61944694180717b33a8a710dbe08c3c3c980806690f0ad32f4eb942f5bb",
+      "paymentUtc": "2026-12-14T23:12:43Z",
+      "recordTx": "62c26a2772641cb7fcef1b5c9b0359f4bda061593673b7f1bf57d1c280ec6b72",
+      "recordUtc": "2026-12-14T23:12:48Z",
+      "receiptFile": "receipts/e111f09749fb.json"
+    },
+    {
+      "seq": 5,
+      "request": {
+        "from": "SOL",
+        "to": "BONK",
+        "amount": "2000"
+      },
+      "result": "BLOCK",
+      "receiptId": "bfa121af26be9001923e50598b3aa884efa65476e0a231e0edcce4385bf6a9b0",
+      "paymentTx": "a971db351ba7a98d2d4a8dee5af730f47c684006c75b0bd1c67dea1cc1a3681b",
+      "paymentUtc": "2026-12-14T23:13:18Z",
+      "recordTx": "98d604706ee48277f70e68536fb3f9e499e433c16976aa51156a161efa4c25f1",
+      "recordUtc": "2026-12-14T23:13:23Z",
+      "receiptFile": "receipts/bfa121af26be.json"
+    },
+    {
+      "seq": 6,
+      "request": {
+        "from": "SOL",
+        "to": "BONK",
+        "amount": "1"
+      },
+      "result": "WARN",
+      "receiptId": "1388a1c651341d3311d9e51b948b2f0647b4698a1b816491a1cf91dfc8540692",
+      "paymentTx": "421b9bd14aa7baa58ab855ca8b0b791684c207a1e8b366193ca9eb0bce47c924",
+      "paymentUtc": "2026-12-14T23:20:43Z",
+      "recordTx": "d0437d344916613577d58faa1ee63589f3499c86cfa02ec1ddc6b6f3caef6016",
+      "recordUtc": "2026-12-14T23:20:48Z",
+      "receiptFile": "receipts/1388a1c65134.json",
+      "note": "paid by a second test agent (GBYTOZ...) through the original gateway"
+    },
+    {
+      "seq": 7,
+      "request": {
+        "from": "SOL",
+        "to": "USDC",
+        "amount": "5"
+      },
+      "result": "WARN",
+      "receiptId": "106dd4f153ea59742e418a92d1f47e1577d6260593308fdaa71cfd341740c7e9",
+      "paymentTx": "5fa68e93fdb72624e0974b1e80c73b4481cdb0dbbf442e435b5ec4df0d22258d",
+      "paymentUtc": "2026-12-14T23:23:08Z",
+      "recordTx": "6f5c783cd9c80d810fa6e166ca299db942ee07b8aa7ded28068c6174adb95aac",
+      "recordUtc": "2026-12-14T23:23:13Z",
+      "receiptFile": "receipts/106dd4f153ea.json"
+    },
+    {
+      "seq": 8,
+      "request": {
+        "from": "SOL",
+        "to": "BONK",
+        "amount": "2000"
+      },
+      "result": "BLOCK",
+      "receiptId": "a9b86e1bae1eef134a349c2a2c2c1a3883074239ee260377c2cef2888036b318",
+      "paymentTx": "3e1631a152fd6dfe7af5ff4aca15d7121c6d3843622b910e729604ccda362164",
+      "paymentUtc": "2026-12-14T23:23:28Z",
+      "recordTx": "6e6bc6dfcfa62fc380cbe61c38eb9396863e76b1a90125838df26a6d694e28b7",
+      "recordUtc": "2026-12-14T23:23:33Z",
+      "receiptFile": "receipts/a9b86e1bae1e.json"
+    },
+    {
+      "seq": 9,
+      "request": {
+        "from": "SOL",
+        "to": "USDC",
+        "amount": "1"
+      },
+      "result": "WARN",
+      "receiptId": "9f0ffeb8da956513cf2bf3d7eaacf96982f0045313c212485c124db397c6c359",
+      "paymentTx": "3771d8ca77a5aa0f3048a3fc2d0f5a819b4c5e5a3cd8208087bcf7e2f68187b1",
+      "paymentUtc": "2026-12-14T23:25:38Z",
+      "recordTx": "7b47da229fd0cdd6baa1be6d8b387f0df00115086e025fd8f6fda237276fb8fd",
+      "recordUtc": "2026-12-14T23:25:43Z",
+      "receiptFile": "receipts/9f0ffeb8da95.json"
+    }
+  ]
+}

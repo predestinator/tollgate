@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "contract": "CA2ST64BG7BWG7DD2YGEH3V4RZIQWW347XMKEKXUCOJSJ6T75VQNECW6",
+  "provider": "GCL4K6N4SWG34LI47FEL7L3KQWRJWEHRURKNRBUNLUJV2WB5EYYEYVYC",
+  "receiptId": "0699d9d6466772936b345905e1f72090eabb7c4109773a37caaae6518b70d86c",
+  "recordTx": "5e1806a0b22a89685e6eed09c62ed3695f352b8a8858cd1e771217aa40b474c0",
+  "seq": 3,
+  "payer": "GAV6QO2SZWPMJ5MCRNKOVX3YQZHJTM4VPQGCG5QGEMFXNOCBHB5MCMXV",
+  "paymentTx": "cdad49de2e4f69fdb0afb74a72ab8ad6b048373993051f5a44c4bae79ab08520",
+  "requestHash": "2bf7d2b64cac0012bcd54af86f327fec3be9507134af6fdb995ff4354b937a0e",
+  "responseHash": "59c8b6c1c76517ef2fe6ca9df2128372a68d9406578fa75fa73621598d2dc94a",
+  "nonce": "0bc4c112e840e04c86dd1d4086f424c541addcfcceab60f1a134ad826c16e961",
+  "amount": "10000",
+  "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "request": {
+    "method": "POST",
+    "path": "/v1/check",
+    "body": {
+      "from": "5",
+      "to": "BONK",
+      "amount": "200000000"
+    }
+  },
+  "responseBody": "eyJlcnJvciI6InVwc3RyZWFtIiwibWVzc2FnZSI6IlVua25vd24gdG9rZW4gXCI1XCIuIFVzZSBhIHN5bWJvbCAoU09MLCBVU0RDLCBVU0RULCBKVVAsIEJPTkssIFdJRiwgUFlVU0QpIG9yIGEgbWludCBhZGRyZXNzLiJ9",
+  "requestBody": "{\"from\":\"5\",\"to\":\"BONK\",\"amount\":\"200000000\"}"
+}

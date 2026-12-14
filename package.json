@@ -1,0 +1,17 @@
+{
+  "name": "tollgate",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "bash scripts/demo.sh",
+    "serve": "node bin/serve.js"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@x402/core": "^2.34.0",
+    "@x402/fetch": "^2.34.0",
+    "@x402/stellar": "^2.34.0"
+  }
+}
