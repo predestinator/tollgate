@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tollgate receipts</title>
+<style>
+  :root { --ink:#1d1d1b; --muted:#666; --line:#ddd8cc; --bg:#f6f3ec; --ok:#1f7a3a; --bad:#b3261e; }
+  body { margin:0; font:15px/1.5 ui-sans-serif, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; }
+  p.lead { color: var(--muted); margin-top: 0; }
+  code, td.mono { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { font-weight: 600; font-size: 13px; color: var(--muted); }
+  a { color: #1a4fa0; }
+  textarea { width: 100%; height: 150px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; box-sizing: border-box; }
+  button { font: inherit; padding: 6px 12px; margin: 6px 6px 6px 0; cursor: pointer; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  ol.flow { padding-left: 20px; }
+  .small { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tollgate</h1>
+  <p class="lead">Pay-per-request API calls on Stellar testnet, each with a receipt that anyone can check on chain.</p>
+
+  <ol class="flow">
+    <li>The client asks for a swap check. The gateway answers <code>402</code> with x402 terms and a one-time nonce.</li>
+    <li>The client signs a USDC transfer to the provider and retries. The gateway settles it. The money goes straight to the provider.</li>
+    <li>The gateway writes a receipt to the Soroban contract: <code>sha256("tollgate/v1" + payment tx + request hash + response hash + nonce)</code>, chained to the provider's previous receipt.</li>
+    <li>The verifier reads the receipt back and checks the request, the response, the payment and the chain link.</li>
+  </ol>
+
+  <h2>Receipt chain on testnet</h2>
+  <p class="small">Contract <a id="contract"></a>. Loaded from <code>deployments/testnet.json</code>.</p>
+  <table id="chain">
+    <thead><tr><th>#</th><th>Request</th><th>Result</th><th>Receipt id</th><th>Payment tx</th><th>Record tx</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="head" class="small"></p>
+
+  <h2>Check a receipt</h2>
+  <p class="small">Paste a receipt file saved by the client. The checks below recompute the hashes in your browser and read the contract and the payment transaction from Stellar testnet RPC.</p>
+  <textarea id="input" spellcheck="false"></textarea>
+  <div>
+    <button id="verify">Verify</button>
+    <span id="samples"></span>
+  </div>
+  <table id="results" hidden><tbody></tbody></table>
+  <p id="verdict"></p>
+</main>
+
+<script type="module">
+import { Account, Address, Contract, TransactionBuilder, rpc, scValToNative, xdr } from "./stellar-sdk.js";
+
+const RPC = "https://soroban-testnet.stellar.org";
+const PASS = "Test SDF Network ; September 2015";
+const EX = "https://stellar.expert/explorer/testnet";
+const short = (h) => h.slice(0, 8) + "..." + h.slice(-6);
+const link = (h, kind) => '<a class="mono" target="_blank" href="' + EX + "/" + kind + "/" + h + '">' + short(h) + "</a>";
+
+const dep = await fetch("deployments/testnet.json").then((r) => r.json());
+const CONTRACT = dep.receiptContract;
+const ca = document.getElementById("contract");
+ca.textContent = CONTRACT;
+ca.href = EX + "/contract/" + CONTRACT;
+
+const tb = document.querySelector("#chain tbody");
+for (const c of dep.calls) {
+  const q = c.request;
+  tb.insertAdjacentHTML("beforeend", "<tr><td>" + c.seq + "</td><td>" + q.amount + " " + q.from + " to " + q.to +
+    '</td><td>' + c.result + '</td><td class="mono">' + short(c.receiptId) + "</td><td>" + link(c.paymentTx, "tx") +
+    "</td><td>" + link(c.recordTx, "tx") + "</td></tr>");
+}
+
+const samples = document.getElementById("samples");
+for (const c of dep.calls) {
+  const b = document.createElement("button");
+  b.textContent = "Load #" + c.seq;
+  b.onclick = async () => {
+    document.getElementById("input").value = await fetch(c.receiptFile).then((r) => r.text());
+  };
+  samples.appendChild(b);
+}
+
+// hashing, same layout as src/receipt.js and the contract
+const enc = new TextEncoder();
+const sha = async (...parts) => new Uint8Array(await crypto.subtle.digest("SHA-256", concat(parts)));
+const concat = (parts) => {
+  const arrs = parts.map((p) => (typeof p === "string" ? enc.encode(p) : new Uint8Array(p)));
+  const out = new Uint8Array(arrs.reduce((n, a) => n + a.length, 0));
+  let o = 0;
+  for (const a of arrs) { out.set(a, o); o += a.length; }
+  return out;
+};
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const unhex = (h) => Uint8Array.from(h.match(/../g).map((x) => parseInt(x, 16)));
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+function canonical(v) {
+  if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
+  return JSON.stringify(v ?? null);
+}
+
+const server = new rpc.Server(RPC);
+async function readContract(method, ...args) {
+  const src = new Account(dep.accounts["agent (client, pays)"], "0");
+  const tx = new TransactionBuilder(src, { fee: "100", networkPassphrase: PASS })
+    .addOperation(new Contract(CONTRACT).call(method, ...args)).setTimeout(30).build();
+  const sim = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim)) throw new Error(sim.error);
+  return sim.result?.retval ? scValToNative(sim.result.retval) : null;
+}
+const hexFields = (o) => JSON.parse(JSON.stringify(o, (_, v) => (v instanceof Uint8Array ? hex(v) : typeof v === "bigint" ? v.toString() : v)));
+
+document.getElementById("verify").onclick = async () => {
+  const out = document.querySelector("#results tbody");
+  out.innerHTML = "";
+  document.getElementById("results").hidden = false;
+  const verdict = document.getElementById("verdict");
+  verdict.textContent = "";
+  let bad = 0;
+  const note = (name, ok, detail = "") => {
+    if (!ok) bad++;
+    out.insertAdjacentHTML("beforeend", '<tr><td class="' + (ok ? "ok" : "bad") + '">' + (ok ? "ok" : "FAIL") + "</td><td>" + name + '</td><td class="mono">' + detail + "</td></tr>");
+  };
+  try {
+    const r = JSON.parse(document.getElementById("input").value);
+    const stored = hexFields(await readContract("get", xdr.ScVal.scvBytes(unhex(r.receiptId))));
+    note("receipt is stored in the contract", !!stored, CONTRACT);
+    if (!stored) throw new Error("unknown receipt");
+
+    const rq = hex(await sha("POST\n/v1/check\n" + canonical(JSON.parse(r.requestBody))));
+    const rs = hex(await sha(b64(r.responseBody)));
+    note("request hash matches the saved request", rq === stored.request_hash, rq.slice(0, 16));
+    note("response hash matches the saved response", rs === stored.response_hash, rs.slice(0, 16));
+
+    const id = hex(await sha("tollgate/v1", unhex(stored.payment_tx), unhex(stored.request_hash), unhex(stored.response_hash), unhex(stored.nonce)));
+    note("receipt id recomputes from payment, request, response and nonce", id === r.receiptId, id);
+
+    const provider = hexFields(await readContract("provider", new Address(stored.provider).toScVal()));
+    note("amount is at least the provider price", BigInt(stored.amount) >= BigInt(provider.price), stored.amount + " >= " + provider.price);
+
+    const tx = await server.getTransaction(stored.payment_tx);
+    let paid = false, detail = "tx status " + tx.status;
+    if (tx.status === "SUCCESS") {
+      for (const group of tx.events?.contractEventsXdr ?? []) for (const ev of group) {
+        if (Address.contract(ev.contractId.value).toString() !== provider.asset) continue;
+        const topics = ev.body.v0.topics.map((t) => scValToNative(t)).map(String);
+        if (topics[0] !== "transfer") continue;
+        const amount = BigInt(scValToNative(ev.body.v0.data));
+        paid = topics[1] === stored.payer && topics[2] === provider.pay_to && amount >= BigInt(provider.price);
+        detail = topics[1].slice(0, 6) + ".. -> " + topics[2].slice(0, 6) + ".. " + amount;
+      }
+    }
+    note("payment tx paid the provider", paid, detail);
+
+    const GENESIS = "00".repeat(32);
+    let prevHash = GENESIS;
+    if (stored.seq > 1) prevHash = hexFields(await readContract("by_seq", new Address(stored.provider).toScVal(), xdr.ScVal.scvU32(stored.seq - 1))).chain_hash;
+    const chained = stored.prev === prevHash && hex(await sha(unhex(stored.prev), unhex(id))) === stored.chain_hash;
+    note("receipt links to the one before it", chained, "seq " + stored.seq);
+
+    const head = hexFields(await readContract("head", new Address(stored.provider).toScVal()));
+    document.getElementById("head").textContent = "Provider head: seq " + head.seq + ", " + head.chain_hash;
+    verdict.innerHTML = bad ? '<span class="bad">NOT PROVEN (' + bad + " failed)</span>" : '<span class="ok">PAID: this response was paid for</span>';
+  } catch (e) {
+    verdict.innerHTML = '<span class="bad">' + e.message + "</span>";
+  }
+};
+</script>
+</body>
+</html>
